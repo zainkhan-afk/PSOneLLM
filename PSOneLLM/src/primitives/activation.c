@@ -1,4 +1,4 @@
-#include "activations.h"
+#include "primitives/activations.h"
 #include <assert.h>
 
 void Sigmoid(const Matrix *x, Matrix *y){
