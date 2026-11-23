@@ -1,18 +1,18 @@
 #include "activations.h"
 
 
-void Sigmoid(const Vector *x, Vector *y){
+void Sigmoid(const Matrix *x, Matrix *y){
 
 }
 
-void ReLU(const Vector *x, Vector *y){
+void ReLU(const Matrix *x, Matrix *y){
 
 }
 
-void SiLU(const Vector *x, Vector *y){
+void SiLU(const Matrix *x, Matrix *y){
 
 }
 
-void Softmax(const Vector *x, Vector *y){
-    
+void Softmax(const Matrix *x, Matrix *y){
+
 }
