@@ -31,3 +31,20 @@ void matrixMatrixMultiply(Matrix *m1, Matrix *m2, Matrix *mOut){
         }
     }
 }
+
+
+void matrixMatrixMultiplyTranspose(Matrix *m1, Matrix *m2, Matrix *mOut){
+    assert(m1->cols == m2->cols);
+    assert(mOut->rows == m1->rows && mOut->cols == m2->rows);
+
+    for (int i = 0; i < m1->rows; i++){
+        for (int k = 0; k < m2->rows; k++){
+            int sum = 0;
+            for (int j = 0; j < m1->cols; j++){
+                sum += getMatrixValueAt(m1, i, j)*getMatrixValueAt(m2, k, j);
+            }
+            mOut->data[k + i*mOut->cols] = sum;
+
+        }
+    }    
+}
