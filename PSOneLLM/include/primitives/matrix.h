@@ -1,0 +1,13 @@
+// matrix.h
+
+typedef struct {
+    int rows;
+    int cols;
+    int *data;
+
+} Matrix;
+
+
+void matrixInit(Matrix *m, int rows, int cols, int *buffer);
+int getMatrixValueAt(Matrix *m, int r, int c);
+int setMatrixValueAt(Matrix *m, int r, int c, int v);
