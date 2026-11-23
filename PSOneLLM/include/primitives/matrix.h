@@ -1,5 +1,6 @@
 // matrix.h
-
+#ifndef MATRIX_H
+#define MATRIX_H
 typedef struct {
     int rows;
     int cols;
@@ -11,3 +12,5 @@ typedef struct {
 void matrixInit(Matrix *m, int rows, int cols, int *buffer);
 int getMatrixValueAt(Matrix *m, int r, int c);
 int setMatrixValueAt(Matrix *m, int r, int c, int v);
+
+#endif // MATRIX_H
