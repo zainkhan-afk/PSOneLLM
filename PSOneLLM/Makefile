@@ -1,7 +1,7 @@
 # Wrapper around CMake + PSn00bSDK.
 #
-#   make           configure (first time only) and build .exe + .bin/.cue
-#   make clean     delete build/
+#   make           configure (first time only) and build; CD image goes to image/
+#   make clean     delete build/ and image/
 #   make rebuild   clean + build
 #
 # SDK location defaults to ~/psn00bsdk. Override with:
@@ -15,17 +15,18 @@ endif
 
 PROJECT   := psonellm
 BUILD_DIR := build
+IMAGE_DIR := image
 
 .PHONY: all clean rebuild
 
 all: $(BUILD_DIR)/build.ninja
 	cmake --build $(BUILD_DIR)
-	@echo "==> $(CURDIR)/$(BUILD_DIR)/$(PROJECT).cue"
+	@echo "==> $(CURDIR)/$(IMAGE_DIR)/$(PROJECT).cue"
 
 $(BUILD_DIR)/build.ninja:
 	cmake --preset default
 
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) $(IMAGE_DIR)
 
 rebuild: clean all

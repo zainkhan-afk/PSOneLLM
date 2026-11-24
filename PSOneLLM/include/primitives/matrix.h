@@ -1,6 +1,11 @@
 // primitives/matrix.h
 #ifndef MATRIX_H
 #define MATRIX_H
+
+
+#include <assert.h>
+#include <stdlib.h>
+
 typedef struct {
     int rows;
     int cols;

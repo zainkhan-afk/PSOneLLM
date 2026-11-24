@@ -29,3 +29,21 @@ psn00bsdk_add_cd_image(
 	iso.xml    # Path to config file
 	DEPENDS psonellm system.cnf
 )
+
+# Copies the CD image into image/, next to build/. Copied rather than moved:
+# ninja tracks build/psonellm.bin, so moving it would force a rebuild every time.
+set(IMAGE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/image)
+add_custom_command(
+	OUTPUT  ${IMAGE_DIR}/psonellm.bin ${IMAGE_DIR}/psonellm.cue
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${IMAGE_DIR}
+	COMMAND ${CMAKE_COMMAND} -E copy
+		${CMAKE_CURRENT_BINARY_DIR}/psonellm.bin
+		${CMAKE_CURRENT_BINARY_DIR}/psonellm.cue
+		${IMAGE_DIR}
+	DEPENDS
+		${CMAKE_CURRENT_BINARY_DIR}/psonellm.bin
+		${CMAKE_CURRENT_BINARY_DIR}/psonellm.cue
+	VERBATIM
+)
+add_custom_target(image ALL DEPENDS ${IMAGE_DIR}/psonellm.bin ${IMAGE_DIR}/psonellm.cue)
+add_dependencies(image iso)

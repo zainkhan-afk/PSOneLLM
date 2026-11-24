@@ -1,6 +1,4 @@
 #include "primitives/matrix.h"
-#include <assert.h>
-#include <stdlib.h>
 
 void matrixInit(Matrix *m, int rows, int cols, int *buffer){
     m->rows = rows;
