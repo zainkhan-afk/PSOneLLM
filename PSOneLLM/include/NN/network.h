@@ -6,12 +6,16 @@
 #include "primitives/matrix.h"
 #include "NN/layers/base.h"
 
+#define MAX_LAYERS 16
+
 typedef struct{
-    BaseLayer* layers;
+    BaseLayer *layers[MAX_LAYERS];
+    Matrix outs[MAX_LAYERS];
     int numLayers;
 } Network;
 
 
-void networkForward(Network *nn, Matrix *x, Matrix *y, ForwardCtx *ctx);
+void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx);
+void addLayer(Network *nn, BaseLayer *layer);
 
 #endif
