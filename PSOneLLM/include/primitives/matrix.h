@@ -1,4 +1,4 @@
-// matrix.h
+// primitives/matrix.h
 #ifndef MATRIX_H
 #define MATRIX_H
 typedef struct {
@@ -10,6 +10,8 @@ typedef struct {
 
 
 void matrixInit(Matrix *m, int rows, int cols, int *buffer);
+void matrixInitRandom(Matrix *m, int rows, int cols, int *buffer);
+void matrixInitConstant(Matrix *m, int rows, int cols, int *buffer, int val);
 int getMatrixValueAt(Matrix *m, int r, int c);
 void setMatrixValueAt(Matrix *m, int r, int c, int v);
 void matrixMatrixMultiply(Matrix *m1, Matrix *m2, Matrix *mOut);

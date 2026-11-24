@@ -1,4 +1,5 @@
-// base.h
+// NN/layers/base.h
+
 #ifndef BASELAYER_H
 #define BASELAYER_H
 #include "primitives/matrix.h"

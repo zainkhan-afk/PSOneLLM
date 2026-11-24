@@ -1,10 +1,30 @@
 #include "primitives/matrix.h"
 #include <assert.h>
+#include <stdlib.h>
 
 void matrixInit(Matrix *m, int rows, int cols, int *buffer){
     m->rows = rows;
     m->cols = cols;
     m->data = buffer;
+}
+
+void matrixInitRandom(Matrix *m, int rows, int cols, int *buffer){
+    matrixInit(m, rows, cols, buffer);
+    for (int r = 0; r < rows; r++){
+        for (int c = 0; c < rows; c++){
+            int v = -4096 + rand() % (4096 - (-4096) + 1);
+            setMatrixValueAt(m, r, c, v);
+        }
+    }
+}
+
+void matrixInitConstant(Matrix *m, int rows, int cols, int *buffer, int val){
+    matrixInit(m, rows, cols, buffer);
+    for (int r = 0; r < rows; r++){
+        for (int c = 0; c < rows; c++){
+            setMatrixValueAt(m, r, c, val);
+        }
+    }   
 }
 
 int getMatrixValueAt(Matrix *m, int r, int c){
