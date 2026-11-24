@@ -16,7 +16,7 @@ make
 | Command        | What it does                                |
 |----------------|---------------------------------------------|
 | `make`         | Configures on first run, then builds        |
-| `make clean`   | Deletes `build/`                            |
+| `make clean`   | Deletes `build/` and `image/`               |
 | `make rebuild` | `clean` + `make`                            |
 
 If the SDK is installed somewhere else:
@@ -25,14 +25,14 @@ If the SDK is installed somewhere else:
 make PSN00BSDK_PREFIX=/path/to/psn00bsdk
 ```
 
-Output in `PSOneLLM/build/`:
+Output:
 
-- `psonellm.exe`: PS-EXE, can be loaded directly in an emulator
-- `psonellm.bin` / `psonellm.cue`: CD image
+- `PSOneLLM/image/psonellm.bin` / `psonellm.cue`: CD image
+- `PSOneLLM/build/psonellm.exe`: PS-EXE, can be loaded directly in an emulator
 
 ## Running
 
-Open `PSOneLLM/build/psonellm.cue` (or `psonellm.exe`) in an emulator such as DuckStation.
+Open `PSOneLLM/image/psonellm.cue` (or `PSOneLLM/build/psonellm.exe`) in an emulator such as DuckStation.
 
 ## Adding code
 
