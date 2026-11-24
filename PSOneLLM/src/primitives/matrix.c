@@ -9,7 +9,7 @@ void matrixInit(Matrix *m, int rows, int cols, int *buffer){
 void matrixInitRandom(Matrix *m, int rows, int cols, int *buffer){
     matrixInit(m, rows, cols, buffer);
     for (int r = 0; r < rows; r++){
-        for (int c = 0; c < rows; c++){
+        for (int c = 0; c < cols; c++){
             int v = -4096 + rand() % (4096 - (-4096) + 1);
             setMatrixValueAt(m, r, c, v);
         }
@@ -19,7 +19,7 @@ void matrixInitRandom(Matrix *m, int rows, int cols, int *buffer){
 void matrixInitConstant(Matrix *m, int rows, int cols, int *buffer, int val){
     matrixInit(m, rows, cols, buffer);
     for (int r = 0; r < rows; r++){
-        for (int c = 0; c < rows; c++){
+        for (int c = 0; c < cols; c++){
             setMatrixValueAt(m, r, c, val);
         }
     }   
@@ -40,11 +40,12 @@ void matrixMatrixMultiply(Matrix *m1, Matrix *m2, Matrix *mOut){
 
     for (int i = 0; i < m1->rows; i++){
         for (int k = 0; k < m2->cols; k++){
-            int sum = 0;
+            long long sum = 0;
             for (int j = 0; j < m1->cols; j++){
-                sum += getMatrixValueAt(m1, i, j)*getMatrixValueAt(m2, j, k);
+                // using longs to count for overflow
+                sum += (long long)getMatrixValueAt(m1, i, j)*getMatrixValueAt(m2, j, k);
             }
-            mOut->data[k + i*mOut->cols] = sum;
+            mOut->data[k + i*mOut->cols] = (int) (sum >> 12);
 
         }
     }
@@ -57,11 +58,11 @@ void matrixMatrixMultiplyTranspose(Matrix *m1, Matrix *m2, Matrix *mOut){
 
     for (int i = 0; i < m1->rows; i++){
         for (int k = 0; k < m2->rows; k++){
-            int sum = 0;
+            long long sum = 0;
             for (int j = 0; j < m1->cols; j++){
-                sum += getMatrixValueAt(m1, i, j)*getMatrixValueAt(m2, k, j);
+                sum += (long long)getMatrixValueAt(m1, i, j)*getMatrixValueAt(m2, k, j);
             }
-            mOut->data[k + i*mOut->cols] = sum;
+            mOut->data[k + i*mOut->cols] = (int) (sum >> 12);
 
         }
     }    
