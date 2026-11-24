@@ -14,8 +14,7 @@ typedef struct{
     int out;
 } FFLayer;
 
-void initFFLayer(FFLayer *ff, int in, int out);
-void FFForward();
-
+void initFFLayer(FFLayer *ff, Matrix *w, Matrix *b);
+void FFForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 
 #endif

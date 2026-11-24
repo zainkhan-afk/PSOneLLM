@@ -14,5 +14,6 @@ int getMatrixValueAt(Matrix *m, int r, int c);
 void setMatrixValueAt(Matrix *m, int r, int c, int v);
 void matrixMatrixMultiply(Matrix *m1, Matrix *m2, Matrix *mOut);
 void matrixMatrixMultiplyTranspose(Matrix *m1, Matrix *m2, Matrix *mOut);
+void matrixMatrixAddition(Matrix *m1, Matrix *m2, Matrix *mOut);
 
 #endif // MATRIX_H

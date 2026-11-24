@@ -1,0 +1,17 @@
+{
+	"version": 4,
+	"configurations": [
+		{
+			"name": "PSn00bSDK",
+			"compilerPath": "${env:HOME}/psn00bsdk/bin/mipsel-none-elf-gcc",
+			"compilerArgs": ["-ffreestanding", "-fno-builtin", "-msoft-float", "-march=r3000", "-mabi=32"],
+			"includePath": [
+				"${workspaceFolder}/PSOneLLM/include",
+				"${env:HOME}/psn00bsdk/include/libpsn00b"
+			],
+			"defines": ["PSN00BSDK=1"],
+			"cStandard": "gnu17",
+			"intelliSenseMode": "linux-gcc-x64"
+		}
+	]
+}

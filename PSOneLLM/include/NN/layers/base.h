@@ -1,11 +1,19 @@
 // base.h
 #ifndef BASELAYER_H
 #define BASELAYER_H
+#include "primitives/matrix.h"
+
+typedef struct {
+    int pos;        // current token position
+    // add more shared per-step data here as layers need it
+} ForwardCtx;
+
+
 typedef struct BaseLayer BaseLayer;
 
 struct BaseLayer
 {
-    void (*forward)(BaseLayer *l);
+    void (*forward)(BaseLayer *self, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 };
 
 

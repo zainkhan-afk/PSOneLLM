@@ -48,3 +48,15 @@ void matrixMatrixMultiplyTranspose(Matrix *m1, Matrix *m2, Matrix *mOut){
         }
     }    
 }
+
+
+void matrixMatrixAddition(Matrix *m1, Matrix *m2, Matrix *mOut){
+    assert(m1->cols == m2->cols && m1->rows == m2->rows);
+    assert(mOut->rows == m1->rows && mOut->cols == m1->cols);
+
+    for (int i = 0; i < mOut->rows; i++){
+        for (int j = 0; j < mOut->cols; j++){
+            setMatrixValueAt(mOut, i, j, getMatrixValueAt(m1, i, j) + getMatrixValueAt(m2, i, j));
+        }
+    }
+}
