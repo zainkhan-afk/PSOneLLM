@@ -12,15 +12,13 @@ void buildRandomMLP(Network *nn, int numLayers, int sizes[]){
 
         LinearLayer *ll = malloc(sizeof(LinearLayer));
         int *wBuf = malloc(in * out * sizeof(sizeof(int)));
-        int *bBuf = malloc(out * sizeof(sizeof(int)));
         int *yBuf = malloc(out * sizeof(sizeof(int)));
 
-        assert(ll && wBuf && bBuf && yBuf);
+        assert(ll && wBuf && yBuf);
 
         Matrix w, b;
         matrixInitRandom(&w, out, in, wBuf);
-        matrixInitRandom(&b, out, 1, bBuf);
-        initLinearLayer(ll, &w, &b);
+        initLinearLayer(ll, &w);
 
         matrixInit(&nn->outs[i], out, 1, yBuf);
         addLayer(nn, (BaseLayer *)ll);
@@ -34,7 +32,6 @@ void freeRandomMLP(Network *nn){
     for (int i = 0; i < nn->numLayers; i++){
         LinearLayer *ll = (LinearLayer *)nn->layers[i];   // safe: buildRandomMLP only creates FFLayers
         free(ll->w.data);
-        free(ll->b.data);
         free(ll);
         free(nn->outs[i].data);
     }

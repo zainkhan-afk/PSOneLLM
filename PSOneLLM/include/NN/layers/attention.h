@@ -22,6 +22,6 @@ typedef struct{
 } AttentionLayer;
 
 void initAttention(AttentionLayer *al, int nHeads, int nKVHeads, int nRep, int headDim);
-void initAttention(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 
 #endif

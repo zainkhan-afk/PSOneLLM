@@ -8,13 +8,12 @@
 typedef struct{
     BaseLayer base;
     Matrix w;
-    Matrix b;
 
     int in;
     int out;
 } LinearLayer;
 
-void initLinearLayer(LinearLayer *ff, Matrix *w, Matrix *b);
+void initLinearLayer(LinearLayer *ff, Matrix *w);
 void linearForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 
 #endif
