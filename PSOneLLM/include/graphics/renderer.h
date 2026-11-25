@@ -4,6 +4,7 @@
 #define RENDERER_H
 
 #include <psxgpu.h>
+#include <psxgte.h>
 
 
 typedef struct

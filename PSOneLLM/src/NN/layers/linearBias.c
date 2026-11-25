@@ -11,11 +11,10 @@ void initLinearBiasLayer(LinearWithBiasLayer *ll, Matrix *w, Matrix *b){
     ll->in = w->cols;
     ll->out = w->rows;
 
-    ll->base.forward = linearForward;
+    ll->base.forward = linearBiasForward;
 }
 
-void linearForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void linearBiasForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
     LinearWithBiasLayer *l = (LinearWithBiasLayer *)layer;
     matrixMatrixMultiply(&l->w, x, y);
-    matrixMatrixAddition(&l->b, y, y);
 }

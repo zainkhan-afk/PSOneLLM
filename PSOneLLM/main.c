@@ -9,7 +9,7 @@ ForwardCtx forwardCtx;
 int layerSizes[4] = {5, 7, 4, 1};
 int main(){
     // srand(100);
-    initGraphics(&renderer);
+    initGraphics(&renderer); InitGeom();
     buildRandomMLP(&nn, 3, layerSizes);
 
     Matrix x;
