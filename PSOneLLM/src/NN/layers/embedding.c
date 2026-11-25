@@ -11,7 +11,7 @@ void initEmbeddingLayer(EmbeddingLayer *el, Matrix *w){
 void embeddingForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
     /*
     Embedding size : 512 x 64
-    x size: 1 x SeqLen
+    x size: SeqLen x 1
     y size: 64 x SeqLen
     */
     EmbeddingLayer *el = (EmbeddingLayer *) layer;
@@ -19,7 +19,7 @@ void embeddingForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *
     assert(x->cols >= ctx->seqLen && y->cols >= ctx->seqLen);
     
     for (int yC = 0; yC < ctx->seqLen; yC++){
-        int tokId = getMatrixValueAt(x, 0, yC);
+        int tokId = getMatrixValueAt(x, yC, 0);
         assert(tokId >= 0 && tokId < el->emb.rows);
         for (int yR = 0; yR < el->emb.cols; yR++){
             int v = getMatrixValueAt(&el->emb, tokId, yR);
