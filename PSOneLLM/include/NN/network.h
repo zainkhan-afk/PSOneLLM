@@ -19,6 +19,6 @@ typedef struct{
 void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx);
 void addLayer(Network *nn, BaseLayer *layer);
 LinearLayer *createLinearLayer(int in, int out);
-AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads, int nRep, int headDim);
+AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads);
 
 #endif

@@ -33,8 +33,8 @@ AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads){
     AttentionLayer *al = malloc(sizeof(AttentionLayer));
     assert(al);
 
-    int nRep = (int)nHeads / nKVHeads;
-    int headDim = (int)dim / nHeads;
+    int nRep = nHeads / nKVHeads;
+    int headDim = dim / nHeads;
 
     LinearLayer *wq = createLinearLayer(dim, nHeads * headDim);
     LinearLayer *wk = createLinearLayer(dim, nKVHeads * headDim);
