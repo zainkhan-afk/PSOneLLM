@@ -6,6 +6,7 @@
 
 typedef struct {
     int pos;        // current token position
+    int seqLen;
     // add more shared per-step data here as layers need it
 } ForwardCtx;
 
