@@ -5,6 +5,7 @@
 
 #include "primitives/matrix.h"
 #include "NN/layers/base.h"
+#include "NN/layers/attention.h"
 
 #define MAX_LAYERS 16
 
@@ -17,5 +18,7 @@ typedef struct{
 
 void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx);
 void addLayer(Network *nn, BaseLayer *layer);
+LinearLayer *createLinearLayer(int in, int out);
+AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads, int nRep, int headDim);
 
 #endif

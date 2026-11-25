@@ -15,6 +15,7 @@ typedef struct BaseLayer BaseLayer;
 struct BaseLayer
 {
     void (*forward)(BaseLayer *self, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+    void (*destroy)(BaseLayer *self);
 };
 
 
