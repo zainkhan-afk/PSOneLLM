@@ -6,6 +6,9 @@
 #include "NN/layers/base.h"
 #include "NN/layers/linear.h"
 
+#define INV_SQRT8 1448
+
+
 typedef struct{
     BaseLayer base;
 
@@ -15,13 +18,11 @@ typedef struct{
     int nRep;
     int headDim;
 
-    Matrix xq;
+    Matrix xq; // [512 x 64]
+    Matrix xk; // [512 x 32]
+    Matrix xv; // [512 x 32]
 
-    Matrix xk;
-    Matrix xkInterleaved;
-
-    Matrix xv;
-    Matrix xvInterleaved;
+    Matrix scores; // [512 x 512]
 
     LinearLayer *wq;
     LinearLayer *wk;
@@ -35,5 +36,7 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 );
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 void attentionDestroy(BaseLayer *layer);
+
+void applyRoPE(Matrix *xq, Matrix *xk, ForwardCtx *ctx);
 
 #endif
