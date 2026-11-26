@@ -22,8 +22,6 @@ typedef struct{
     Matrix xk; // [512 x 32]
     Matrix xv; // [512 x 32]
 
-    Matrix scores; // [512 x 512]
-
     LinearLayer *wq;
     LinearLayer *wk;
     LinearLayer *wv;
@@ -37,6 +35,6 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 void attentionDestroy(BaseLayer *layer);
 
-void applyRoPE(Matrix *xq, Matrix *xk, ForwardCtx *ctx);
+void applyRoPE(Matrix *x, ForwardCtx *ctx, int headDim);
 
 #endif

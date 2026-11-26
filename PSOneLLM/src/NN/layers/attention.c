@@ -1,6 +1,8 @@
 // NN/layers/attention.c
 
 #include "NN/layers/attention.h"
+#include "primitives/mathFunctions.h"
+#include "NN/config.h"
 
 void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nRep, int headDim
 , LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo){
@@ -22,13 +24,17 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
 
-    matrixMatrixMultiplyTranspose(x, al->wq, &al->xq); // [T x 64]
-    matrixMatrixMultiplyTranspose(x, al->wk, &al->xk); // [T x 32]
-    matrixMatrixMultiplyTranspose(x, al->wv, &al->xv); // [T x 32]
+    al->wq->base.forward(&al->wq, x, &al->xq, ctx); // [T x 64]
+    al->wq->base.forward(&al->wk, x, &al->xk, ctx); // [T x 32]
+    al->wq->base.forward(&al->wv, x, &al->xv, ctx); // [T x 32]
+
+    // matrixMatrixMultiplyTranspose(x, &al->wq->w, &al->xq); // [T x 64]
+    // matrixMatrixMultiplyTranspose(x, &al->wk->w, &al->xk); // [T x 32]
+    // matrixMatrixMultiplyTranspose(x, &al->wv->w, &al->xv); // [T x 32]
 
     // Apply Rotary Embeddings here
-    applyRoPE(al->wq, ctx, al->headDim);
-    applyRoPE(al->wk, ctx, al->headDim);
+    applyRoPE(&al->xq, ctx, al->headDim);
+    applyRoPE(&al->xk, ctx, al->headDim);
 
     // Attention calculation
     for (int h = 0; h < al->nHeads; h++){
@@ -44,15 +50,45 @@ void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *
                 for (int d = 0; d < al->headDim; d++){    
                     dotProd += (long long) getMatrixValueAt(&al->xq, r, qc + d) * getMatrixValueAt(&al->xk, c, kc + d);
                 }
-                int s = (int) (dotProd * INV_SQRT8 >> (2*4096));
-                setMatrixValueAt(&al->scores, r, c, s);
+                int s = (int) (dotProd * INV_SQRT8 >> (2 * 12));
+                setMatrixValueAt(&ctx->scores, c, 0, s);
                 if (s > maxVal) maxVal = s;
             }
 
             // Softmax Calulation
             long long sum = 0;
-            
+            for (int c = 0; c <= r; c++){
+                int v = getMatrixValueAt(&ctx->scores, c, 0) - maxVal;
+                int e = fixedExp(v);
+                setMatrixValueAt(&ctx->scores, c, 0, e);
+                sum += e;
+            }
+
+            for (int c = 0; c <= r; c++){
+                int e = getMatrixValueAt(&ctx->scores, c, 0);
+                setMatrixValueAt(&ctx->scores, c, 0, (int)(((long long)e << 12) / sum));
+            }
+
+            // Calulcate the output
+            for (int d = 0; d < al->headDim; d++){    
+                long long acc = 0;  
+                for (int c = 0; c <= r; c++){
+                    acc += (long long)getMatrixValueAt(&ctx->scores, c, 0) * getMatrixValueAt(&al->xv, c, kc + d);
+                }
+                setMatrixValueAt(y, r, qc + d, (int)(acc >> 12));
+            }
         }
+    }
+    
+    assert(y->cols == al->nHeads * al->headDim && y->cols <= al->dim);
+    for (int r = 0; r < ctx->seqLen; r++){
+        int tmp[al->dim];                                    // one row: 64 ints = 256 bytes
+        for (int c = 0; c < y->cols; c++) tmp[c] = getMatrixValueAt(y, r, c);
+
+        Matrix rowIn, rowOut;
+        matrixInit(&rowIn,  1, y->cols, tmp);
+        matrixInit(&rowOut, 1, al->wo->w.rows, &y->data[r * y->cols]);   // view of row r of y
+        matrixMatrixMultiplyTranspose(&rowIn, &al->wo->w, &rowOut);
     }
 }
 

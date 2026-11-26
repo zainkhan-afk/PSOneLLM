@@ -10,6 +10,13 @@ typedef struct {
 
     Matrix freqsCos; // [512 x 4]
     Matrix freqsSin; // [512 x 4]
+
+
+    Matrix scores; // [512 x 1]
+    // Matrix attnOut; // [512 x 64]
+
+    Matrix ffBuffer1; // [512 x 172]
+    Matrix ffBuffer2; // [512 x 172]
     // add more shared per-step data here as layers need it
 } ForwardCtx;
 
