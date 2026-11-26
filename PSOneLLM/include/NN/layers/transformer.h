@@ -7,20 +7,22 @@
 #include "NN/layers/attention.h"
 #include "NN/layers/linear.h"
 #include "NN/layers/RMSNorm.h"
+#include "NN/layers/feedForward.h"
 
 
 
 typedef struct{
     BaseLayer base;
 
-    AttentionLayer *att;
-    RMSNormLayer *attNorm;
+    AttentionLayer *at;
+    RMSNormLayer *atNorm;
     RMSNormLayer *ffNorm;
+    FeedForwardLayer *ff;
 
 
 } TransformerLayer;
 
-void initTransformer(TransformerLayer *tl);
+void initTransformer(TransformerLayer *tl, AttentionLayer *at, RMSNormLayer *atNorm, FeedForwardLayer *ff, RMSNormLayer *ffNorm);
 void transformerForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
 void transformerDestroy(BaseLayer *layer);
 
