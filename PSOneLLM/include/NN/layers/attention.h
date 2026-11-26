@@ -15,6 +15,14 @@ typedef struct{
     int nRep;
     int headDim;
 
+    Matrix xq;
+
+    Matrix xk;
+    Matrix xkInterleaved;
+
+    Matrix xv;
+    Matrix xvInterleaved;
+
     LinearLayer *wq;
     LinearLayer *wk;
     LinearLayer *wv;

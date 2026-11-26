@@ -7,6 +7,9 @@
 typedef struct {
     int pos;        // current token position
     int seqLen;
+
+    Matrix freqsCos;
+    Matrix freqsSin;
     // add more shared per-step data here as layers need it
 } ForwardCtx;
 

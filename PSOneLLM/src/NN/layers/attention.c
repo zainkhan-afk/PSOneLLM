@@ -20,7 +20,13 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
     al->base.destroy = attentionDestroy;
 }
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
-       
+    AttentionLayer *al = (AttentionLayer *)layer;
+
+    matrixMatrixMultiplyTranspose(x, al->wq, &al->xq); // [T x 64]
+    matrixMatrixMultiplyTranspose(x, al->wk, &al->xk); // [T x 32]
+    matrixMatrixMultiplyTranspose(x, al->wv, &al->xv); // [T x 32]
+
+    // Apply Rotary Embeddings here
 }
 
 void attentionDestroy(BaseLayer *layer){
