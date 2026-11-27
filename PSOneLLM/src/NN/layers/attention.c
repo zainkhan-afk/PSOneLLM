@@ -5,7 +5,9 @@
 #include "NN/config.h"
 
 void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nRep, int headDim
-, LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo){
+, LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo,
+Matrix *xq, Matrix *xk, Matrix *xv
+){
     al->dim = dim;
     al->nHeads = nHeads;
     al->nKVHeads = nKVHeads;
@@ -17,6 +19,10 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
     al->wv = wv;
     al->wo = wo;
 
+    al->xq = *xq;
+    al->xk = *xk;
+    al->xv = *xv;
+
 
     al->base.forward = attentionForward;
     al->base.destroy = attentionDestroy;
@@ -24,9 +30,9 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
 
-    al->wq->base.forward(&al->wq, x, &al->xq, ctx); // [T x 64]
-    al->wq->base.forward(&al->wk, x, &al->xk, ctx); // [T x 32]
-    al->wq->base.forward(&al->wv, x, &al->xv, ctx); // [T x 32]
+    al->wq->base.forward(&al->wq->base, x, &al->xq, ctx); // [T x 64]
+    al->wq->base.forward(&al->wk->base, x, &al->xk, ctx); // [T x 32]
+    al->wq->base.forward(&al->wv->base, x, &al->xv, ctx); // [T x 32]
 
     // matrixMatrixMultiplyTranspose(x, &al->wq->w, &al->xq); // [T x 64]
     // matrixMatrixMultiplyTranspose(x, &al->wk->w, &al->xk); // [T x 32]

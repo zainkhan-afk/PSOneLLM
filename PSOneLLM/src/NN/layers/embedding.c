@@ -28,6 +28,12 @@ void embeddingForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *
     }
 }
 
+
+void embeddingDecode(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+    EmbeddingLayer *el = (EmbeddingLayer *) layer;
+    matrixMatrixMultiplyTranspose(x, &el->emb, y);
+}
+
 void embeddingDestroy(BaseLayer * layer){
     EmbeddingLayer *el = (EmbeddingLayer *) layer;
     free(el->emb.data);

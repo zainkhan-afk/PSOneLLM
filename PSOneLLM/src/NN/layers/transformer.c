@@ -24,9 +24,16 @@ void transformerForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx
 
     tl->ffNorm->base.forward(tl->ffNorm, x, &ctx->transformerBuffer, ctx);
     tl->ff->base.forward(tl->ff, &ctx->transformerBuffer, &ctx->transformerBuffer, ctx);
-    matrixMatrixAddition(x, &ctx->transformerBuffer, x);
+    matrixMatrixAddition(x, &ctx->transformerBuffer, y);
 }
 
 void transformerDestroy(BaseLayer *layer){
+    TransformerLayer *tl = (TransformerLayer *) layer;
 
+    tl->at->base.destroy(tl->at);
+    tl->atNorm->base.destroy(tl->atNorm);
+    tl->ff->base.destroy(tl->ff);
+    tl->ffNorm->base.destroy(tl->ffNorm);
+
+    free(tl);
 }

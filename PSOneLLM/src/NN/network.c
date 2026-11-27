@@ -1,4 +1,5 @@
 #include "NN/network.h"
+#include "NN/config.h"
 
 
 void addLayer(Network *nn, BaseLayer *layer){
@@ -10,9 +11,8 @@ void addLayer(Network *nn, BaseLayer *layer){
 void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx){
     const Matrix *in = x;
     for (int i = 0; i < nn->numLayers; i++){
-        //nn->layers[i]->forward(nn->layers[i], in, )
-        nn->layers[i]->forward(nn->layers[i], in, &nn->outs[i], ctx);
-        in = &nn->outs[i];
+        nn->layers[i]->forward(nn->layers[i], in, &ctx->layerOutputBuffer, ctx);
+        in = &ctx->layerOutputBuffer;
     }
 }
 
@@ -41,7 +41,62 @@ AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads){
     LinearLayer *wv = createLinearLayer(dim, nKVHeads * headDim);
     LinearLayer *wo = createLinearLayer(nHeads * headDim, dim);
 
-    initAttention(al, dim, nHeads, nKVHeads, nRep, headDim, wq, wk, wv, wo);
+
+    Matrix xq, xk, xv;
+    int *qBuff = malloc(MAX_SEQ_LEN * dim * sizeof(int));
+    int *kBuff = malloc(MAX_SEQ_LEN * nKVHeads * sizeof(int));
+    int *vBuff = malloc(MAX_SEQ_LEN * nKVHeads * sizeof(int));
+
+    matrixInit(&xq, MAX_SEQ_LEN, dim, qBuff);
+    matrixInit(&xk, MAX_SEQ_LEN, nKVHeads * headDim, kBuff);
+    matrixInit(&xv, MAX_SEQ_LEN, nKVHeads * headDim, vBuff);
+
+
+
+    initAttention(al, dim, nHeads, nKVHeads, nRep, headDim, wq, wk, wv, wo, &xq, &xk, &xv);
 
     return al;
+}
+
+
+FeedForwardLayer *createFeedForwardLayer(int in, int hidden, int out){
+    FeedForwardLayer *ff = malloc(sizeof(FeedForwardLayer));
+
+    initFeedForward(ff, createLinearLayer(in, hidden),
+                        createLinearLayer(hidden, out), 
+                        createLinearLayer(in, hidden));
+
+    return ff;
+}
+
+
+RMSNormLayer *createRMSNormLayer(int dim, int eps){
+    RMSNormLayer *rmsl = malloc(sizeof(RMSNormLayer));
+
+    int *wBuff = malloc(dim * sizeof(int));
+    Matrix w;
+    matrixInitRandom(&w, dim, 1, wBuff);
+    initRMSNormLayer(rmsl, dim, eps, &w);
+
+    return rmsl;
+}
+
+TransformerLayer *createTransformerLayer(int dim, int nHeads, int nKVHeads, int ffHidden, int eps){
+    TransformerLayer *tl = malloc(sizeof(TransformerLayer));
+    initTransformer(tl, createAttentionLayer(dim, nHeads, nKVHeads), 
+                        createRMSNormLayer(dim, eps), 
+                        createFeedForwardLayer(dim, ffHidden, dim), 
+                        createRMSNormLayer(dim, eps));
+
+    return tl;
+}
+
+
+EmbeddingLayer *createEmbeddingLayer(int vocabSize, int dim){
+    EmbeddingLayer *el = malloc(sizeof(EmbeddingLayer));
+    int *wBuff = malloc(vocabSize * dim * sizeof(int));
+    Matrix w;
+    matrixInit(&w, vocabSize, dim, wBuff);
+    initEmbeddingLayer(el, &w);
+    return el;
 }
