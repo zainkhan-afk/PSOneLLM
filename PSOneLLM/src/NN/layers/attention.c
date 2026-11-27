@@ -31,6 +31,11 @@ Matrix *xq, Matrix *xk, Matrix *xv
 void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
 
+    al->xq.rows = ctx->seqLen;
+    al->xk.rows = ctx->seqLen;
+    al->xv.rows = ctx->seqLen;
+
+
     al->wq->base.forward(&al->wq->base, x, &al->xq, ctx); // [T x 64]
     al->wq->base.forward(&al->wk->base, x, &al->xk, ctx); // [T x 32]
     al->wq->base.forward(&al->wv->base, x, &al->xv, ctx); // [T x 32]

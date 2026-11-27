@@ -28,5 +28,6 @@ FeedForwardLayer *createFeedForwardLayer(int in, int hidden, int out);
 RMSNormLayer *createRMSNormLayer(int dim, int eps);
 TransformerLayer *createTransformerLayer(int dim, int nHeads, int nKVHeads, int ffHidden, int eps); 
 EmbeddingLayer *createEmbeddingLayer(int vocabSize, int dim);
+int greedySelection(ForwardCtx *ctx);
 
 #endif

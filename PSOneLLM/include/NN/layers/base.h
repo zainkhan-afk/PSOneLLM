@@ -7,6 +7,7 @@
 typedef struct {
     int pos;        // current token position
     int seqLen;
+    int prevToken;
 
     Matrix freqsCos; // [512 x 4]
     Matrix freqsSin; // [512 x 4]

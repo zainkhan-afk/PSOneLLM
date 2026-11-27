@@ -16,31 +16,39 @@ int main(){
 
     Matrix x;
 
-    int *xBuf = malloc(5 * sizeof(int));
+    int *xBuf = malloc(MAX_SEQ_LEN * sizeof(int));
 
-    matrixInit(&x, 5, 1, xBuf);
-    setMatrixValueAt(&x, 0, 0, 10);
-    setMatrixValueAt(&x, 1, 0, 11);
-    setMatrixValueAt(&x, 2, 0, 12);
-    setMatrixValueAt(&x, 3, 0, 13);
-    setMatrixValueAt(&x, 4, 0, 14);
+    matrixInit(&x, MAX_SEQ_LEN, 1, xBuf);
+    setMatrixValueAt(&x, 0, 0, 0);
+    buildForwardContext(&forwardCtx);
+    forwardCtx.seqLen = 1;
 
-    forwardCtx.seqLen = 5;
-    matrixInit(&forwardCtx.freqsCos, MAX_SEQ_LEN, HEAD_DIM / 2, &freqsCosTable[0][0]);
-    matrixInit(&forwardCtx.freqsSin, MAX_SEQ_LEN, HEAD_DIM / 2, &freqsSinTable[0][0]);
-
-
-    for (int i = 0; i < 5; i++){
-        printf("%i, ", getMatrixValueAt(&x, i, 0));
-    }
     printf("\n");
 
+    forwardCtx.prevToken = 0;
     while (1)
     {
-        forwardShallowTransformer(&st, &x, &forwardCtx);
-        // networkForward(&nn, &x, &forwardCtx);
-        // printf("Final Output %i\n", nn.outs[nn.numLayers - 1].data[0]);
-        setMatrixValueAt(&x, 2, 0, -4096 + rand() % (4096 - (-4096) + 1));
+        if (forwardCtx.seqLen < MAX_SEQ_LEN){
+            forwardShallowTransformer(&st, &x, &forwardCtx);
+            int nextToken = greedySelection(&forwardCtx);
+            setMatrixValueAt(&x, forwardCtx.seqLen, 0, nextToken);
+            // forwardCtx.prevToken = nextToken;
+            forwardCtx.seqLen += 1;
+        }
+
+        char generatedText[MAX_SEQ_LEN];
+        generatedText[0] = '>';
+        for (int i = 1; i<forwardCtx.seqLen; i++){
+            int prevTok = getMatrixValueAt(&x, i-1, 0);
+            int currTok = getMatrixValueAt(&x, i, 0);
+            char selectedChar = tokenToText(prevTok, currTok);
+            generatedText[i] = selectedChar;
+            printf("%c", selectedChar);
+        }
+        printf("\n");
+
+        FntPrint(renderer.font_stream, generatedText);
+        FntFlush(renderer.font_stream);
         displayGraphics(&renderer);
     }
     

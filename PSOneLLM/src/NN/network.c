@@ -96,7 +96,15 @@ EmbeddingLayer *createEmbeddingLayer(int vocabSize, int dim){
     EmbeddingLayer *el = malloc(sizeof(EmbeddingLayer));
     int *wBuff = malloc(vocabSize * dim * sizeof(int));
     Matrix w;
-    matrixInit(&w, vocabSize, dim, wBuff);
+    // matrixInit(&w, vocabSize, dim, wBuff);
+    matrixInitRandom(&w, vocabSize, dim, wBuff);
     initEmbeddingLayer(el, &w);
     return el;
+}
+
+int greedySelection(ForwardCtx *ctx){
+    int best = 0;
+    for (int i = 1; i < VOCAB_SIZE; i++)
+        if (ctx->output.data[i] > ctx->output.data[best]) best = i;
+    return best;
 }
