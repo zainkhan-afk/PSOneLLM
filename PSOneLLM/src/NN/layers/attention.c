@@ -3,6 +3,7 @@
 #include "NN/layers/attention.h"
 #include "primitives/mathFunctions.h"
 #include "NN/config.h"
+#include "primitives/tables.h"
 
 void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nRep, int headDim
 , LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo,

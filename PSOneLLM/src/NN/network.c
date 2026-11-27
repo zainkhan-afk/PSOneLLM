@@ -44,8 +44,8 @@ AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads){
 
     Matrix xq, xk, xv;
     int *qBuff = malloc(MAX_SEQ_LEN * dim * sizeof(int));
-    int *kBuff = malloc(MAX_SEQ_LEN * nKVHeads * sizeof(int));
-    int *vBuff = malloc(MAX_SEQ_LEN * nKVHeads * sizeof(int));
+    int *kBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
+    int *vBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
 
     matrixInit(&xq, MAX_SEQ_LEN, dim, qBuff);
     matrixInit(&xk, MAX_SEQ_LEN, nKVHeads * headDim, kBuff);

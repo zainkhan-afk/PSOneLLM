@@ -6,8 +6,6 @@
 #include "NN/layers/base.h"
 #include "NN/layers/linear.h"
 
-#define INV_SQRT8 1448
-
 
 typedef struct{
     BaseLayer base;
