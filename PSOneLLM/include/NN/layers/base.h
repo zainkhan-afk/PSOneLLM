@@ -20,9 +20,11 @@ typedef struct {
     Matrix ffBuffer2; // [512 x 172]
 
     Matrix transformerBuffer; // [512 x 64]
+    Matrix xq;
 
     Matrix output; // [1 x 512]
     Matrix layerOutputBuffer; // [512 x 64]
+
     // Matrix transformerBuffer2; // [512 x 64]
     // add more shared per-step data here as layers need it
 } ForwardCtx;

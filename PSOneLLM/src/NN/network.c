@@ -44,20 +44,20 @@ AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads, int *wei
     LinearLayer *wo = createLinearLayer(nHeads * headDim, dim, weightsO);
 
 
-    Matrix xq, xk, xv;
-    int *qBuff = malloc(MAX_SEQ_LEN * dim * sizeof(int));
+    Matrix xk, xv;
+    // int *qBuff = malloc(MAX_SEQ_LEN * dim * sizeof(int));
     int *kBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
     int *vBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
 
-    assert(qBuff && kBuff && vBuff);
+    assert(kBuff && vBuff);
 
-    matrixInit(&xq, MAX_SEQ_LEN, dim, qBuff);
+    // matrixInit(&xq, MAX_SEQ_LEN, dim, qBuff);
     matrixInit(&xk, MAX_SEQ_LEN, nKVHeads * headDim, kBuff);
     matrixInit(&xv, MAX_SEQ_LEN, nKVHeads * headDim, vBuff);
 
 
 
-    initAttention(al, dim, nHeads, nKVHeads, nRep, headDim, wq, wk, wv, wo, &xq, &xk, &xv);
+    initAttention(al, dim, nHeads, nKVHeads, nRep, headDim, wq, wk, wv, wo, &xk, &xv);
 
     return al;
 }

@@ -64,6 +64,8 @@ void buildForwardContext(ForwardCtx *ctx){
 
     int *transformerBufferData = malloc(MAX_SEQ_LEN * MAX_DIM * sizeof(int));
     matrixInit(&ctx->transformerBuffer, MAX_SEQ_LEN, MAX_DIM, transformerBufferData);
+    int *qBuff = malloc(MAX_SEQ_LEN * MAX_DIM * sizeof(int));
+    matrixInit(&ctx->xq, MAX_SEQ_LEN, MAX_DIM, qBuff);
 
     int *outputData = malloc(MAX_SEQ_LEN * sizeof(int));
     matrixInit(&ctx->output, 1, MAX_SEQ_LEN, outputData);

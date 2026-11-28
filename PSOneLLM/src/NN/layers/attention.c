@@ -6,8 +6,7 @@
 #include "primitives/tables.h"
 
 void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nRep, int headDim
-, LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo,
-Matrix *xq, Matrix *xk, Matrix *xv
+, LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo, Matrix *xk, Matrix *xv
 ){
     al->dim = dim;
     al->nHeads = nHeads;
@@ -20,7 +19,6 @@ Matrix *xq, Matrix *xk, Matrix *xv
     al->wv = wv;
     al->wo = wo;
 
-    al->xq = *xq;
     al->xk = *xk;
     al->xv = *xv;
 
@@ -31,12 +29,11 @@ Matrix *xq, Matrix *xk, Matrix *xv
 void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
 
-    al->xq.rows = ctx->seqLen;
     al->xk.rows = ctx->seqLen;
     al->xv.rows = ctx->seqLen;
 
 
-    al->wq->base.forward(&al->wq->base, x, &al->xq, ctx); // [T x 64]
+    al->wq->base.forward(&al->wq->base, x, &ctx->xq, ctx); // [T x 64]
     al->wq->base.forward(&al->wk->base, x, &al->xk, ctx); // [T x 32]
     al->wq->base.forward(&al->wv->base, x, &al->xv, ctx); // [T x 32]
 
@@ -45,7 +42,7 @@ void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     // matrixMatrixMultiplyTranspose(x, &al->wv->w, &al->xv); // [T x 32]
 
     // Apply Rotary Embeddings here
-    applyRoPE(&al->xq, ctx, al->headDim);
+    applyRoPE(&ctx->xq, ctx, al->headDim);
     applyRoPE(&al->xk, ctx, al->headDim);
 
     // Attention calculation
@@ -60,7 +57,7 @@ void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
             for (int c = 0; c <= r; c++){
                 long long dotProd = 0;
                 for (int d = 0; d < al->headDim; d++){    
-                    dotProd += (long long) getMatrixValueAt(&al->xq, r, qc + d) * getMatrixValueAt(&al->xk, c, kc + d);
+                    dotProd += (long long) getMatrixValueAt(&ctx->xq, r, qc + d) * getMatrixValueAt(&al->xk, c, kc + d);
                 }
                 int s = (int) (dotProd * INV_SQRT8 >> (2 * 12));
                 setMatrixValueAt(&ctx->scores, c, 0, s);

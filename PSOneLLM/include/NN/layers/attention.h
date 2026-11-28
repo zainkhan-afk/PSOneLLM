@@ -16,7 +16,6 @@ typedef struct{
     int nRep;
     int headDim;
 
-    Matrix xq; // [512 x 64]
     Matrix xk; // [512 x 32]
     Matrix xv; // [512 x 32]
 
@@ -28,7 +27,7 @@ typedef struct{
 } AttentionLayer;
 
 void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nRep, int headDim,
-    LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo, Matrix *xq, Matrix *xk, Matrix *xv
+    LinearLayer *wq, LinearLayer *wk, LinearLayer *wv, LinearLayer *wo, Matrix *xk, Matrix *xv
 );
 void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void attentionDestroy(BaseLayer *layer);
