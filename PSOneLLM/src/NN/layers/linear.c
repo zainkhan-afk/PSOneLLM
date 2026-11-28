@@ -21,6 +21,6 @@ void linearForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx
 
 void linearDestroy(BaseLayer * layer){
     LinearLayer *l = (LinearLayer *)layer;
-    free(l->w.data);
+    // free(l->w.data);
     free(l);
 }

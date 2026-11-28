@@ -3,14 +3,30 @@
 #include "NN/shallowTransformer.h"
 #include "NN/config.h"
 #include "primitives/tables.h"
+#include "NN/weights.h"
 
 void buildShallowTransformer(ShallowTransformer *st){
     st->nn.numLayers = 0;
-    st->el = createEmbeddingLayer(VOCAB_SIZE, MAX_DIM);
-    TransformerLayer *tl = createTransformerLayer(MAX_DIM, N_HEADS, N_KV_HEADS, FF_HIDDEN_SIZE, NORM_EPS);
-    RMSNormLayer *rmsL = createRMSNormLayer(MAX_DIM, NORM_EPS);
-    addLayer(&st->nn, tl);
-    addLayer(&st->nn, rmsL);
+    st->el = createEmbeddingLayer(VOCAB_SIZE, MAX_DIM, &tokEmbeddingWeights[0][0]);
+    
+    TransformerWeights *tWeights = malloc(sizeof(TransformerWeights));
+    
+    tWeights->attRMSNorm = &layer0AttentionNormWeights[0];
+    tWeights->attWQ = &layer0WqWeights[0][0];
+    tWeights->attWK = &layer0WkWeights[0][0];
+    tWeights->attWV = &layer0WvWeights[0][0];
+    tWeights->attWO = &layer0WoWeights[0][0];
+
+
+    tWeights->ffRMSNorm = &layer0FfnNormWeights[0];
+    tWeights->ffW1 = &layer0W1Weights[0][0];
+    tWeights->ffW2 = &layer0W2Weights[0][0];
+    tWeights->ffW3 = &layer0W3Weights[0][0];
+    
+    TransformerLayer *tl = createTransformerLayer(MAX_DIM, N_HEADS, N_KV_HEADS, FF_HIDDEN_SIZE, NORM_EPS, tWeights);
+    RMSNormLayer *rmsL = createRMSNormLayer(MAX_DIM, NORM_EPS, &finalNormWeights[0]);
+    addLayer(&st->nn, &tl->base);
+    addLayer(&st->nn, &rmsL->base);
 }
 
 void forwardShallowTransformer(ShallowTransformer *st, Matrix* x, ForwardCtx *ctx){
@@ -21,12 +37,12 @@ void forwardShallowTransformer(ShallowTransformer *st, Matrix* x, ForwardCtx *ct
     ctx->ffBuffer1.rows         = ctx->seqLen;
     ctx->ffBuffer2.rows         = ctx->seqLen;
 
-    st->el->base.forward(st->el, x, &ctx->layerOutputBuffer, ctx);
+    st->el->base.forward(&st->el->base, x, &ctx->layerOutputBuffer, ctx);
     networkForward(&st->nn, &ctx->layerOutputBuffer, ctx);
     
     Matrix xLast;
     matrixInit(&xLast, 1, ctx->layerOutputBuffer.cols, &ctx->layerOutputBuffer.data[(ctx->seqLen - 1) * ctx->layerOutputBuffer.cols]);
-    embeddingDecode(st->el, &xLast, &ctx->output, ctx);
+    embeddingDecode(&st->el->base, &xLast, &ctx->output, ctx);
 }
 
 void freeShallowTransformer(ShallowTransformer *st){

@@ -106,10 +106,10 @@ void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *
 
 void attentionDestroy(BaseLayer *layer){
     AttentionLayer *a = (AttentionLayer *)layer;
-    a->wq->base.destroy(a->wq);
-    a->wk->base.destroy(a->wk);
-    a->wv->base.destroy(a->wv);
-    a->wo->base.destroy(a->wo);
+    a->wq->base.destroy(&a->wq->base);
+    a->wk->base.destroy(&a->wk->base);
+    a->wv->base.destroy(&a->wv->base);
+    a->wo->base.destroy(&a->wo->base);
     // free scratch buffers / KV cache
     free(a);
 }

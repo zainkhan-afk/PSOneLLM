@@ -17,35 +17,39 @@ void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx){
 }
 
 
-LinearLayer *createLinearLayer(int in, int out){
+LinearLayer *createLinearLayer(int in, int out, int *weights){
+    assert(weights);
     LinearLayer *ll  = malloc(sizeof(LinearLayer));
-    int *wBuff = malloc(in * out * sizeof(int));
-    assert(ll && wBuff);
+    assert(ll);
 
     Matrix w;
-    matrixInitRandom(&w, out, in, wBuff);
+    matrixInit(&w, out, in, weights);
+
     initLinearLayer(ll, &w);
 
     return ll;
 }
 
-AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads){
+AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads, int *weightsQ, int *weightsK, int *weightsV, int *weightsO){
+    assert(weightsQ && weightsK && weightsV && weightsO);
     AttentionLayer *al = malloc(sizeof(AttentionLayer));
     assert(al);
 
     int nRep = nHeads / nKVHeads;
     int headDim = dim / nHeads;
 
-    LinearLayer *wq = createLinearLayer(dim, nHeads * headDim);
-    LinearLayer *wk = createLinearLayer(dim, nKVHeads * headDim);
-    LinearLayer *wv = createLinearLayer(dim, nKVHeads * headDim);
-    LinearLayer *wo = createLinearLayer(nHeads * headDim, dim);
+    LinearLayer *wq = createLinearLayer(dim, nHeads * headDim, weightsQ);
+    LinearLayer *wk = createLinearLayer(dim, nKVHeads * headDim, weightsK);
+    LinearLayer *wv = createLinearLayer(dim, nKVHeads * headDim, weightsV);
+    LinearLayer *wo = createLinearLayer(nHeads * headDim, dim, weightsO);
 
 
     Matrix xq, xk, xv;
     int *qBuff = malloc(MAX_SEQ_LEN * dim * sizeof(int));
     int *kBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
     int *vBuff = malloc(MAX_SEQ_LEN * nKVHeads * headDim * sizeof(int));
+
+    assert(qBuff && kBuff && vBuff);
 
     matrixInit(&xq, MAX_SEQ_LEN, dim, qBuff);
     matrixInit(&xk, MAX_SEQ_LEN, nKVHeads * headDim, kBuff);
@@ -59,45 +63,52 @@ AttentionLayer *createAttentionLayer(int dim, int nHeads, int nKVHeads){
 }
 
 
-FeedForwardLayer *createFeedForwardLayer(int in, int hidden, int out){
+FeedForwardLayer *createFeedForwardLayer(int in, int hidden, int out, int *weights1, int *weights2, int *weights3){
+    assert(weights1 && weights2 && weights3);
     FeedForwardLayer *ff = malloc(sizeof(FeedForwardLayer));
+    assert(ff);
 
-    initFeedForward(ff, createLinearLayer(in, hidden),
-                        createLinearLayer(hidden, out), 
-                        createLinearLayer(in, hidden));
+    initFeedForward(ff, createLinearLayer(in, hidden, weights1),
+                        createLinearLayer(hidden, out, weights2), 
+                        createLinearLayer(in, hidden, weights3));
 
     return ff;
 }
 
 
-RMSNormLayer *createRMSNormLayer(int dim, int eps){
+RMSNormLayer *createRMSNormLayer(int dim, int eps, int *weights){
+    assert(weights);
     RMSNormLayer *rmsl = malloc(sizeof(RMSNormLayer));
+    assert(rmsl);
 
-    int *wBuff = malloc(dim * sizeof(int));
     Matrix w;
-    matrixInitRandom(&w, dim, 1, wBuff);
+    matrixInit(&w, dim, 1, weights);
     initRMSNormLayer(rmsl, dim, eps, &w);
 
     return rmsl;
 }
 
-TransformerLayer *createTransformerLayer(int dim, int nHeads, int nKVHeads, int ffHidden, int eps){
+TransformerLayer *createTransformerLayer(int dim, int nHeads, int nKVHeads, int ffHidden, int eps, const TransformerWeights *tWeights){
     TransformerLayer *tl = malloc(sizeof(TransformerLayer));
-    initTransformer(tl, createAttentionLayer(dim, nHeads, nKVHeads), 
-                        createRMSNormLayer(dim, eps), 
-                        createFeedForwardLayer(dim, ffHidden, dim), 
-                        createRMSNormLayer(dim, eps));
+    assert(tl);
+    initTransformer(tl, createAttentionLayer(dim, nHeads, nKVHeads, 
+                                                tWeights->attWQ, tWeights->attWK, 
+                                                tWeights->attWV, tWeights->attWO), 
+                        createRMSNormLayer(dim, eps, tWeights->attRMSNorm), 
+                        createFeedForwardLayer(dim, ffHidden, dim, tWeights->ffW1, 
+                                                tWeights->ffW2, tWeights->ffW3), 
+                        createRMSNormLayer(dim, eps, tWeights->ffRMSNorm));
 
     return tl;
 }
 
 
-EmbeddingLayer *createEmbeddingLayer(int vocabSize, int dim){
+EmbeddingLayer *createEmbeddingLayer(int vocabSize, int dim, int *weights){
+    assert(weights);
     EmbeddingLayer *el = malloc(sizeof(EmbeddingLayer));
-    int *wBuff = malloc(vocabSize * dim * sizeof(int));
+    assert(el);
     Matrix w;
-    // matrixInit(&w, vocabSize, dim, wBuff);
-    matrixInitRandom(&w, vocabSize, dim, wBuff);
+    matrixInit(&w, vocabSize, dim, weights);
     initEmbeddingLayer(el, &w);
     return el;
 }

@@ -42,6 +42,6 @@ void RMSNormForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ct
 
 void RMSNormDestroy(BaseLayer * layer){
     RMSNormLayer *rl = (RMSNormLayer *) layer;
-    free(rl->w.data);
+    // free(rl->w.data);
     free(rl);
 }

@@ -36,6 +36,6 @@ void embeddingDecode(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *c
 
 void embeddingDestroy(BaseLayer * layer){
     EmbeddingLayer *el = (EmbeddingLayer *) layer;
-    free(el->emb.data);
+    // free(el->emb.data);
     free(el);
 }
