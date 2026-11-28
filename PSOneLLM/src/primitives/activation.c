@@ -2,6 +2,7 @@
 #include <assert.h>
 
 #include "primitives/activations.h"
+#include "primitives/mathFunctions.h"
 
 void Sigmoid(const Matrix *x, Matrix *y){
 }

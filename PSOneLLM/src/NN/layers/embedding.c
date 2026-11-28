@@ -8,7 +8,7 @@ void initEmbeddingLayer(EmbeddingLayer *el, Matrix *w){
     el->base.destroy = embeddingDestroy;
 }
 
-void embeddingForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void embeddingForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     /*
     Embedding size : 512 x 64
     x size: SeqLen x 1
@@ -29,7 +29,7 @@ void embeddingForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *
 }
 
 
-void embeddingDecode(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void embeddingDecode(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     EmbeddingLayer *el = (EmbeddingLayer *) layer;
     matrixMatrixMultiplyTranspose(x, &el->emb, y);
 }

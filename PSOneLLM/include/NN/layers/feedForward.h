@@ -16,7 +16,7 @@ typedef struct{
 } FeedForwardLayer;
 
 void initFeedForward(FeedForwardLayer *ff, LinearLayer *w1, LinearLayer *w2, LinearLayer *w3);
-void FeedForwardForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void FeedForwardForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void FeedForwardDestroy(BaseLayer *layer);
 
 #endif // FEED_FORWARD_H

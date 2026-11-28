@@ -14,7 +14,7 @@ void initLinearBiasLayer(LinearWithBiasLayer *ll, Matrix *w, Matrix *b){
     ll->base.forward = linearBiasForward;
 }
 
-void linearBiasForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void linearBiasForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     LinearWithBiasLayer *l = (LinearWithBiasLayer *)layer;
     matrixMatrixMultiplyTranspose(x, &l->w, y);
     matrixMatrixAddition(&l->b, y, y);

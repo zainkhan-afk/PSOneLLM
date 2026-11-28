@@ -12,19 +12,19 @@ void initFeedForward(FeedForwardLayer *ff, LinearLayer *w1, LinearLayer *w2, Lin
     ff->base.destroy = FeedForwardDestroy;
 }
 
-void FeedForwardForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void FeedForwardForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     FeedForwardLayer *ff = (FeedForwardLayer *) layer;
     
-    ff->w1->base.forward(ff->w1, x, &ctx->ffBuffer1, ctx);
+    ff->w1->base.forward(&ff->w1->base, x, &ctx->ffBuffer1, ctx);
 
     SiLU(&ctx->ffBuffer1, &ctx->ffBuffer1);
 
-    ff->w3->base.forward(ff->w3, x,&ctx->ffBuffer2, ctx);
+    ff->w3->base.forward(&ff->w3->base, x,&ctx->ffBuffer2, ctx);
 
     // matrixMatrixAddition(&ctx->ffBuffer1, &ctx->ffBuffer2, &ctx->ffBuffer1);
     matrixMatrixElementWiseMultiply(&ctx->ffBuffer1, &ctx->ffBuffer2, &ctx->ffBuffer1);
 
-    ff->w2->base.forward(ff->w2, &ctx->ffBuffer1, y, ctx);
+    ff->w2->base.forward(&ff->w2->base, &ctx->ffBuffer1, y, ctx);
 }
 
 void FeedForwardDestroy(BaseLayer *layer){

@@ -31,23 +31,19 @@ int main(){
         if (forwardCtx.seqLen < MAX_SEQ_LEN){
             forwardShallowTransformer(&st, &x, &forwardCtx);
             int nextToken = greedySelection(&forwardCtx);
+            printf("%s\n", tokenToText(getMatrixValueAt(&x, forwardCtx.seqLen - 1, 0), nextToken));
             setMatrixValueAt(&x, forwardCtx.seqLen, 0, nextToken);
             // forwardCtx.prevToken = nextToken;
             forwardCtx.seqLen += 1;
         }
 
-        char generatedText[MAX_SEQ_LEN];
-        generatedText[0] = '>';
         for (int i = 1; i<forwardCtx.seqLen; i++){
             int prevTok = getMatrixValueAt(&x, i-1, 0);
             int currTok = getMatrixValueAt(&x, i, 0);
-            char selectedChar = tokenToText(prevTok, currTok);
-            generatedText[i] = selectedChar;
-            printf("%c", selectedChar);
+            const char *piece = tokenToText(prevTok, currTok);
+            FntPrint(renderer.font_stream, "%s", piece);
         }
-        printf("\n");
 
-        FntPrint(renderer.font_stream, generatedText);
         FntFlush(renderer.font_stream);
         displayGraphics(&renderer);
     }

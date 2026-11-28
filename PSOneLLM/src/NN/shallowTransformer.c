@@ -9,21 +9,21 @@ void buildShallowTransformer(ShallowTransformer *st){
     st->nn.numLayers = 0;
     st->el = createEmbeddingLayer(VOCAB_SIZE, MAX_DIM, &tokEmbeddingWeights[0][0]);
     
-    TransformerWeights *tWeights = malloc(sizeof(TransformerWeights));
+    TransformerWeights tWeights;
     
-    tWeights->attRMSNorm = &layer0AttentionNormWeights[0];
-    tWeights->attWQ = &layer0WqWeights[0][0];
-    tWeights->attWK = &layer0WkWeights[0][0];
-    tWeights->attWV = &layer0WvWeights[0][0];
-    tWeights->attWO = &layer0WoWeights[0][0];
+    tWeights.attRMSNorm = &layer0AttentionNormWeights[0];
+    tWeights.attWQ = &layer0WqWeights[0][0];
+    tWeights.attWK = &layer0WkWeights[0][0];
+    tWeights.attWV = &layer0WvWeights[0][0];
+    tWeights.attWO = &layer0WoWeights[0][0];
 
 
-    tWeights->ffRMSNorm = &layer0FfnNormWeights[0];
-    tWeights->ffW1 = &layer0W1Weights[0][0];
-    tWeights->ffW2 = &layer0W2Weights[0][0];
-    tWeights->ffW3 = &layer0W3Weights[0][0];
+    tWeights.ffRMSNorm = &layer0FfnNormWeights[0];
+    tWeights.ffW1 = &layer0W1Weights[0][0];
+    tWeights.ffW2 = &layer0W2Weights[0][0];
+    tWeights.ffW3 = &layer0W3Weights[0][0];
     
-    TransformerLayer *tl = createTransformerLayer(MAX_DIM, N_HEADS, N_KV_HEADS, FF_HIDDEN_SIZE, NORM_EPS, tWeights);
+    TransformerLayer *tl = createTransformerLayer(MAX_DIM, N_HEADS, N_KV_HEADS, FF_HIDDEN_SIZE, NORM_EPS, &tWeights);
     RMSNormLayer *rmsL = createRMSNormLayer(MAX_DIM, NORM_EPS, &finalNormWeights[0]);
     addLayer(&st->nn, &tl->base);
     addLayer(&st->nn, &rmsL->base);

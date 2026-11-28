@@ -23,7 +23,7 @@ typedef struct{
 } TransformerLayer;
 
 void initTransformer(TransformerLayer *tl, AttentionLayer *at, RMSNormLayer *atNorm, FeedForwardLayer *ff, RMSNormLayer *ffNorm);
-void transformerForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void transformerForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void transformerDestroy(BaseLayer *layer);
 
 

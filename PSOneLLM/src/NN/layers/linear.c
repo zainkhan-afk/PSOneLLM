@@ -14,7 +14,7 @@ void initLinearLayer(LinearLayer *ll, Matrix *w){
     ll->base.destroy = linearDestroy;
 }
 
-void linearForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void linearForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     LinearLayer *l = (LinearLayer *)layer;
     matrixMatrixMultiplyTranspose(x, &l->w, y);
 }

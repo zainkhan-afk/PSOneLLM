@@ -14,26 +14,26 @@ void initTransformer(TransformerLayer *tl, AttentionLayer *at, RMSNormLayer *atN
     tl->base.destroy = transformerDestroy;
 }
 
-void transformerForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void transformerForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     TransformerLayer *tl = (TransformerLayer *) layer;
 
-    tl->atNorm->base.forward(tl->atNorm, x, &ctx->transformerBuffer, ctx);
-    tl->at->base.forward(tl->at, &ctx->transformerBuffer, &ctx->transformerBuffer, ctx);
+    tl->atNorm->base.forward(&tl->atNorm->base, x, &ctx->transformerBuffer, ctx);
+    tl->at->base.forward(&tl->at->base, &ctx->transformerBuffer, &ctx->transformerBuffer, ctx);
     matrixMatrixAddition(x, &ctx->transformerBuffer, x);
 
 
-    tl->ffNorm->base.forward(tl->ffNorm, x, &ctx->transformerBuffer, ctx);
-    tl->ff->base.forward(tl->ff, &ctx->transformerBuffer, &ctx->transformerBuffer, ctx);
+    tl->ffNorm->base.forward(&tl->ffNorm->base, x, &ctx->transformerBuffer, ctx);
+    tl->ff->base.forward(&tl->ff->base, &ctx->transformerBuffer, &ctx->transformerBuffer, ctx);
     matrixMatrixAddition(x, &ctx->transformerBuffer, y);
 }
 
 void transformerDestroy(BaseLayer *layer){
     TransformerLayer *tl = (TransformerLayer *) layer;
 
-    tl->at->base.destroy(tl->at);
-    tl->atNorm->base.destroy(tl->atNorm);
-    tl->ff->base.destroy(tl->ff);
-    tl->ffNorm->base.destroy(tl->ffNorm);
+    tl->at->base.destroy(&tl->at->base);
+    tl->atNorm->base.destroy(&tl->atNorm->base);
+    tl->ff->base.destroy(&tl->ff->base);
+    tl->ffNorm->base.destroy(&tl->ffNorm->base);
 
     free(tl);
 }

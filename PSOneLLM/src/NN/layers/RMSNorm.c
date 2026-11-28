@@ -10,7 +10,7 @@ void initRMSNormLayer(RMSNormLayer *rl, int dim, int eps, Matrix *w){
     rl->base.forward = RMSNormForward;
     rl->base.destroy = RMSNormDestroy;
 }
-void RMSNormForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void RMSNormForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     /*
     The same thing with tensors:
     ms      = (x * x).mean(dim=-1, keepdim=True)   # (T, 1)

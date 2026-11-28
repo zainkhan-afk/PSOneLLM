@@ -14,7 +14,7 @@ typedef struct{
 } LinearLayer;
 
 void initLinearLayer(LinearLayer *ff, Matrix *w);
-void linearForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void linearForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void linearDestroy(BaseLayer * layer);
 
 #endif

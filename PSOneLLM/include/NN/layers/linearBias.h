@@ -15,6 +15,6 @@ typedef struct{
 } LinearWithBiasLayer;
 
 void initLinearBiasLayer(LinearWithBiasLayer *ff, Matrix *w, Matrix *b);
-void linearBiasForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void linearBiasForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 
 #endif

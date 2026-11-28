@@ -9,7 +9,7 @@ void addLayer(Network *nn, BaseLayer *layer){
 }
 
 void networkForward(Network *nn, Matrix *x, ForwardCtx *ctx){
-    const Matrix *in = x;
+    Matrix *in = x;
     for (int i = 0; i < nn->numLayers; i++){
         nn->layers[i]->forward(nn->layers[i], in, &ctx->layerOutputBuffer, ctx);
         in = &ctx->layerOutputBuffer;

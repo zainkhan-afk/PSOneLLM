@@ -28,7 +28,7 @@ Matrix *xq, Matrix *xk, Matrix *xv
     al->base.forward = attentionForward;
     al->base.destroy = attentionDestroy;
 }
-void attentionForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx){
+void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
 
     al->xq.rows = ctx->seqLen;

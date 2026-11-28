@@ -18,7 +18,7 @@ typedef struct {
 } RMSNormLayer;
 
 void initRMSNormLayer(RMSNormLayer *el, int dim, int eps, Matrix *w);
-void RMSNormForward(BaseLayer *layer, const Matrix *x, Matrix *y, ForwardCtx *ctx);
+void RMSNormForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void RMSNormDestroy(BaseLayer * layer);
 
 #endif //RMS_NORM_H
