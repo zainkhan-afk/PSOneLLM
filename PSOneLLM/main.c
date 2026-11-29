@@ -14,32 +14,29 @@ int main(){
     initGraphics(&renderer); InitGeom();
     buildShallowTransformer(&st);
 
-    Matrix x;
-
-    int *xBuf = malloc(MAX_SEQ_LEN * sizeof(int));
-
-    matrixInit(&x, MAX_SEQ_LEN, 1, xBuf);
-    setMatrixValueAt(&x, 0, 0, 0);
     buildForwardContext(&forwardCtx);
     forwardCtx.seqLen = 1;
 
     printf("\n");
+    setMatrixValueAt(&forwardCtx.tokens, 0, 0, 0);
 
-    forwardCtx.prevToken = 0;
+
+    int currentToken = getMatrixValueAt(&forwardCtx.tokens, 0, 0);
     while (1)
     {
         if (forwardCtx.seqLen < MAX_SEQ_LEN){
-            forwardShallowTransformer(&st, &x, &forwardCtx);
-            int nextToken = greedySelection(&forwardCtx);
-            printf("%s\n", tokenToText(getMatrixValueAt(&x, forwardCtx.seqLen - 1, 0), nextToken));
-            setMatrixValueAt(&x, forwardCtx.seqLen, 0, nextToken);
-            // forwardCtx.prevToken = nextToken;
+            forwardShallowTransformer(&st, currentToken, &forwardCtx);
+            currentToken = greedySelection(&forwardCtx);
+            printf("%s\n", tokenToText(getMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen - 1, 0), currentToken));
+            setMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen, 0, currentToken);
+            forwardCtx.prevToken = currentToken;
             forwardCtx.seqLen += 1;
+            forwardCtx.pos += 1;
         }
 
         for (int i = 1; i<forwardCtx.seqLen; i++){
-            int prevTok = getMatrixValueAt(&x, i-1, 0);
-            int currTok = getMatrixValueAt(&x, i, 0);
+            int prevTok = getMatrixValueAt(&forwardCtx.tokens, i-1, 0);
+            int currTok = getMatrixValueAt(&forwardCtx.tokens, i, 0);
             const char *piece = tokenToText(prevTok, currTok);
             FntPrint(renderer.font_stream, "%s", piece);
         }

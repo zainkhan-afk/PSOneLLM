@@ -28,22 +28,24 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 }
 void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     AttentionLayer *al = (AttentionLayer *)layer;
+    /*
+    x: 1x64
+    y: 1x64
+    */
 
-    al->xk.rows = ctx->seqLen;
-    al->xv.rows = ctx->seqLen;
+    int kvCols = al->xk.cols;
+    Matrix kRow, vRow;
+    matrixInit(&kRow, 1, kvCols, &al->xk.data[ctx->pos*kvCols]);
+    matrixInit(&vRow, 1, kvCols, &al->xv.data[ctx->pos*kvCols]);
 
 
-    al->wq->base.forward(&al->wq->base, x, &ctx->xq, ctx); // [T x 64]
-    al->wq->base.forward(&al->wk->base, x, &al->xk, ctx); // [T x 32]
-    al->wq->base.forward(&al->wv->base, x, &al->xv, ctx); // [T x 32]
-
-    // matrixMatrixMultiplyTranspose(x, &al->wq->w, &al->xq); // [T x 64]
-    // matrixMatrixMultiplyTranspose(x, &al->wk->w, &al->xk); // [T x 32]
-    // matrixMatrixMultiplyTranspose(x, &al->wv->w, &al->xv); // [T x 32]
+    al->wq->base.forward(&al->wq->base, x, &ctx->xq, ctx); // [1 x 64]
+    al->wq->base.forward(&al->wk->base, x, &kRow, ctx); // [1 x 32]
+    al->wq->base.forward(&al->wv->base, x, &vRow, ctx); // [1 x 32]
 
     // Apply Rotary Embeddings here
-    applyRoPE(&ctx->xq, ctx, al->headDim);
-    applyRoPE(&al->xk, ctx, al->headDim);
+    applyRoPE(&ctx->xq, ctx, ctx->pos, al->headDim);
+    applyRoPE(&kRow, ctx, ctx->pos, al->headDim);
 
     // Attention calculation
     for (int h = 0; h < al->nHeads; h++){
@@ -51,13 +53,13 @@ void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
         int qc = h * al->headDim;
         int kc = g * al->headDim;
         
-        for (int r = 0; r < ctx->seqLen; r++){
+        // for (int r = 0; r < ctx->seqLen; r++){
             // Calculating Scors
             int maxVal = -2147483647;
-            for (int c = 0; c <= r; c++){
+            for (int c = 0; c <= ctx->pos; c++){
                 long long dotProd = 0;
                 for (int d = 0; d < al->headDim; d++){    
-                    dotProd += (long long) getMatrixValueAt(&ctx->xq, r, qc + d) * getMatrixValueAt(&al->xk, c, kc + d);
+                    dotProd += (long long) getMatrixValueAt(&ctx->xq, 0, qc + d) * getMatrixValueAt(&al->xk, c, kc + d);
                 }
                 int s = (int) (dotProd * INV_SQRT8 >> (2 * 12));
                 setMatrixValueAt(&ctx->scores, c, 0, s);
@@ -66,14 +68,14 @@ void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
 
             // Softmax Calulation
             long long sum = 0;
-            for (int c = 0; c <= r; c++){
+            for (int c = 0; c <= ctx->pos; c++){
                 int v = getMatrixValueAt(&ctx->scores, c, 0) - maxVal;
                 int e = fixedExp(v);
                 setMatrixValueAt(&ctx->scores, c, 0, e);
                 sum += e;
             }
 
-            for (int c = 0; c <= r; c++){
+            for (int c = 0; c <= ctx->pos; c++){
                 int e = getMatrixValueAt(&ctx->scores, c, 0);
                 setMatrixValueAt(&ctx->scores, c, 0, (int)(((long long)e << 12) / sum));
             }
@@ -81,16 +83,16 @@ void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
             // Calulcate the output
             for (int d = 0; d < al->headDim; d++){    
                 long long acc = 0;  
-                for (int c = 0; c <= r; c++){
+                for (int c = 0; c <= ctx->pos; c++){
                     acc += (long long)getMatrixValueAt(&ctx->scores, c, 0) * getMatrixValueAt(&al->xv, c, kc + d);
                 }
-                setMatrixValueAt(y, r, qc + d, (int)(acc >> 12));
+                setMatrixValueAt(y, 0, qc + d, (int)(acc >> 12));
             }
-        }
+        // }
     }
     
     assert(y->cols == al->nHeads * al->headDim && y->cols <= al->dim);
-    for (int r = 0; r < ctx->seqLen; r++){
+    for (int r = 0; r < y->rows; r++){
         int tmp[al->dim];                                    // one row: 64 ints = 256 bytes
         for (int c = 0; c < y->cols; c++) tmp[c] = getMatrixValueAt(y, r, c);
 
@@ -112,18 +114,18 @@ void attentionDestroy(BaseLayer *layer){
 }
 
 
-void applyRoPE(Matrix *x, ForwardCtx *ctx, int headDim){
-   for (int r = 0; r<ctx->seqLen; r++){
-    for (int c = 0; c<x->cols-1; c+=2){
-        int i = (c % headDim) / 2;
-        int cTheta = getMatrixValueAt(&ctx->freqsCos, r, i);
-        int sTheta = getMatrixValueAt(&ctx->freqsSin, r, i);
-        
-        int v1 = getMatrixValueAt(x, r, c);
-        int v2 = getMatrixValueAt(x, r, c+1);
+void applyRoPE(Matrix *x, ForwardCtx *ctx, int pos, int headDim){
+    for (int r = 0; r<x->rows; r++){
+        for (int c = 0; c<x->cols-1; c+=2){
+            int i = (c % headDim) / 2;
+            int cTheta = getMatrixValueAt(&ctx->freqsCos, pos + r, i);
+            int sTheta = getMatrixValueAt(&ctx->freqsSin, pos + r, i);
+            
+            int v1 = getMatrixValueAt(x, r , c);
+            int v2 = getMatrixValueAt(x, r, c+1);
 
-        setMatrixValueAt(x, r, c,   (int)(((long long)v1*cTheta - (long long)v2*sTheta) >> 12));
-        setMatrixValueAt(x, r, c+1, (int)(((long long)v1*sTheta + (long long)v2*cTheta) >> 12));
+            setMatrixValueAt(x, r, c,   (int)(((long long)v1*cTheta - (long long)v2*sTheta) >> 12));
+            setMatrixValueAt(x, r, c+1, (int)(((long long)v1*sTheta + (long long)v2*cTheta) >> 12));
+        }
     }
-   }
 }

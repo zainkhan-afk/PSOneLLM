@@ -32,6 +32,6 @@ void initAttention(AttentionLayer *al, int dim, int nHeads, int nKVHeads, int nR
 void attentionForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void attentionDestroy(BaseLayer *layer);
 
-void applyRoPE(Matrix *x, ForwardCtx *ctx, int headDim);
+void applyRoPE(Matrix *x, ForwardCtx *ctx, int pos, int headDim);
 
 #endif

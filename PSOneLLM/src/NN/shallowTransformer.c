@@ -29,20 +29,20 @@ void buildShallowTransformer(ShallowTransformer *st){
     addLayer(&st->nn, &rmsL->base);
 }
 
-void forwardShallowTransformer(ShallowTransformer *st, Matrix* x, ForwardCtx *ctx){
-    assert(ctx->seqLen > 0 && ctx->seqLen <= MAX_SEQ_LEN);
+void forwardShallowTransformer(ShallowTransformer *st, int tokID, ForwardCtx *ctx){
+    assert(ctx->pos >= 0 && ctx->pos < MAX_SEQ_LEN);
     
-    ctx->layerOutputBuffer.rows = ctx->seqLen;
-    ctx->transformerBuffer.rows = ctx->seqLen;
-    ctx->ffBuffer1.rows         = ctx->seqLen;
-    ctx->ffBuffer2.rows         = ctx->seqLen;
+    // ctx->layerOutputBuffer.rows = ctx->seqLen;
+    // ctx->transformerBuffer.rows = ctx->seqLen;
+    // ctx->ffBuffer1.rows         = ctx->seqLen;
+    // ctx->ffBuffer2.rows         = ctx->seqLen;
 
-    st->el->base.forward(&st->el->base, x, &ctx->layerOutputBuffer, ctx);
+    embeddingForward(&st->el->base, tokID, &ctx->layerOutputBuffer, ctx);
     networkForward(&st->nn, &ctx->layerOutputBuffer, ctx);
     
-    Matrix xLast;
-    matrixInit(&xLast, 1, ctx->layerOutputBuffer.cols, &ctx->layerOutputBuffer.data[(ctx->seqLen - 1) * ctx->layerOutputBuffer.cols]);
-    embeddingDecode(&st->el->base, &xLast, &ctx->output, ctx);
+    // Matrix xLast;
+    // matrixInit(&xLast, 1, ctx->layerOutputBuffer.cols, &ctx->layerOutputBuffer.data[(ctx->seqLen - 1) * ctx->layerOutputBuffer.cols]);
+    embeddingDecode(&st->el->base, &ctx->layerOutputBuffer, &ctx->output, ctx);
 }
 
 void freeShallowTransformer(ShallowTransformer *st){
@@ -52,26 +52,29 @@ void freeShallowTransformer(ShallowTransformer *st){
 void buildForwardContext(ForwardCtx *ctx){
     matrixInit(&ctx->freqsCos, MAX_SEQ_LEN, HEAD_DIM / 2, &freqsCosTable[0][0]);
     matrixInit(&ctx->freqsSin, MAX_SEQ_LEN, HEAD_DIM / 2, &freqsSinTable[0][0]);
+
+    int *tokensBuf = malloc(MAX_SEQ_LEN * sizeof(int));
+    matrixInit(&ctx->tokens, MAX_SEQ_LEN, 1, tokensBuf);
     
     int *scoresBuff = malloc(MAX_SEQ_LEN * sizeof(int));
     matrixInit(&ctx->scores, MAX_SEQ_LEN, 1, scoresBuff);
 
-    int *ffBuffer1Data  = malloc(MAX_SEQ_LEN * FF_HIDDEN_SIZE * sizeof(int));
-    int *ffBuffer2Data  = malloc(MAX_SEQ_LEN * FF_HIDDEN_SIZE * sizeof(int));
-    matrixInit(&ctx->ffBuffer1, MAX_SEQ_LEN, FF_HIDDEN_SIZE, ffBuffer1Data);
-    matrixInit(&ctx->ffBuffer2, MAX_SEQ_LEN, FF_HIDDEN_SIZE, ffBuffer2Data);
+    int *ffBuffer1Data  = malloc(FF_HIDDEN_SIZE * sizeof(int));
+    int *ffBuffer2Data  = malloc(FF_HIDDEN_SIZE * sizeof(int));
+    matrixInit(&ctx->ffBuffer1, 1, FF_HIDDEN_SIZE, ffBuffer1Data);
+    matrixInit(&ctx->ffBuffer2, 1, FF_HIDDEN_SIZE, ffBuffer2Data);
 
 
-    int *transformerBufferData = malloc(MAX_SEQ_LEN * MAX_DIM * sizeof(int));
-    matrixInit(&ctx->transformerBuffer, MAX_SEQ_LEN, MAX_DIM, transformerBufferData);
-    int *qBuff = malloc(MAX_SEQ_LEN * MAX_DIM * sizeof(int));
-    matrixInit(&ctx->xq, MAX_SEQ_LEN, MAX_DIM, qBuff);
+    int *transformerBufferData = malloc(MAX_DIM * sizeof(int));
+    matrixInit(&ctx->transformerBuffer, 1, MAX_DIM, transformerBufferData);
+    int *qBuff = malloc(MAX_DIM * sizeof(int));
+    matrixInit(&ctx->xq, 1, MAX_DIM, qBuff);
 
     int *outputData = malloc(MAX_SEQ_LEN * sizeof(int));
     matrixInit(&ctx->output, 1, MAX_SEQ_LEN, outputData);
 
-    int *layerOutputBufferData = malloc(MAX_SEQ_LEN * MAX_DIM * sizeof(int));
-    matrixInit(&ctx->layerOutputBuffer, MAX_SEQ_LEN, MAX_DIM, layerOutputBufferData);
+    int *layerOutputBufferData = malloc(MAX_DIM * sizeof(int));
+    matrixInit(&ctx->layerOutputBuffer, 1, MAX_DIM, layerOutputBufferData);
 
 
 

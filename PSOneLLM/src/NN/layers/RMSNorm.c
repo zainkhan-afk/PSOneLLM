@@ -18,11 +18,11 @@ void RMSNormForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx){
     y       = x * inv_rms * g                      # (T,64) * (T,1) * (64,) -> (T, 64)
     
 
-    x: SeqLen x 64
-    y: SeqLen x 64
+    x: 1 x 64
+    y: 1 x 64
     */
     RMSNormLayer *rl = (RMSNormLayer *) layer;
-    for (int r = 0; r < ctx->seqLen; r++){
+    for (int r = 0; r < x->rows; r++){
         long long sum = 0;
         for (int c = 0; c < x->cols; c++){
             int v = getMatrixValueAt(x, r, c);

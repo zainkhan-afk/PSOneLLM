@@ -11,7 +11,7 @@ typedef struct{
 } ShallowTransformer;
 
 void buildShallowTransformer(ShallowTransformer *st);
-void forwardShallowTransformer(ShallowTransformer *st, Matrix* x, ForwardCtx *ctx);
+void forwardShallowTransformer(ShallowTransformer *st, int tokID, ForwardCtx *ctx);
 void freeShallowTransformer(ShallowTransformer *st);
 void buildForwardContext(ForwardCtx *ctx);
 

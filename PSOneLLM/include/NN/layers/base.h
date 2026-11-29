@@ -9,6 +9,8 @@ typedef struct {
     int seqLen;
     int prevToken;
 
+    Matrix tokens;
+
     Matrix freqsCos; // [512 x 4]
     Matrix freqsSin; // [512 x 4]
 
@@ -20,7 +22,7 @@ typedef struct {
     Matrix ffBuffer2; // [512 x 172]
 
     Matrix transformerBuffer; // [512 x 64]
-    Matrix xq;
+    Matrix xq; // [1 x 64]
 
     Matrix output; // [1 x 512]
     Matrix layerOutputBuffer; // [512 x 64]

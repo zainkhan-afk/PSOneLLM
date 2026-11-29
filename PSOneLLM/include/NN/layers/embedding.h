@@ -14,7 +14,7 @@ typedef struct {
 
 
 void initEmbeddingLayer(EmbeddingLayer *el, Matrix *w);
-void embeddingForward(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
+void embeddingForward(BaseLayer *layer, int tokID, Matrix *y, ForwardCtx *ctx);
 void embeddingDecode(BaseLayer *layer, Matrix *x, Matrix *y, ForwardCtx *ctx);
 void embeddingDestroy(BaseLayer * layer);
 
