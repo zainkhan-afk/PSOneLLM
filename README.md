@@ -2,7 +2,9 @@
 
 A 260K-parameter LLaMA-style language model running on the original Sony PlayStation (1994): a 33.9 MHz MIPS R3000A with 2 MB of RAM and no floating-point unit. All maths is done in integer fixed point.
 
-<!-- TODO: add a GIF or video of it running, e.g. ![PSOneLLM running in DuckStation](docs/demo.gif) -->
+![PSOneLLM generating a story in DuckStation](docs/demo.gif)
+
+*Real-time capture from DuckStation, Release build: the first minute of generation from token 0.*
 
 The model is `stories260K` from [llama2.c](https://github.com/karpathy/llama2.c), trained on the [TinyStories](https://arxiv.org/abs/2305.07759) dataset, so it writes short children's stories. Starting from token 0, the PS1 generates:
 
