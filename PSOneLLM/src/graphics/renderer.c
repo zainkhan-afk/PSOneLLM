@@ -31,7 +31,7 @@ void initGraphics(Renderer* renderer){
     // Load the internal font texture
     FntLoad(960, 0);
     // Create the text stream
-    renderer->font_stream = FntOpen(0, 8, 320, 224, 0, 100);
+    renderer->font_stream = FntOpen(0, 8, 320, 224, 0, 400);
 }
 
 void displayGraphics(Renderer* renderer){

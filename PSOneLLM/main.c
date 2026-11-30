@@ -1,18 +1,18 @@
 #include "graphics/renderer.h"
-#include "NN/shallowTransformer.h"
+#include "NN/transformer.h"
 #include "NN/network.h"
 #include "NN/config.h"
 #include "primitives/tables.h"
 
 Renderer renderer;
-ShallowTransformer st;
+Transformer model;
 ForwardCtx forwardCtx;
 
 int layerSizes[4] = {5, 7, 4, 1};
 int main(){
     // srand(100);
     initGraphics(&renderer); InitGeom();
-    buildShallowTransformer(&st);
+    buildTransformer(&model);
 
     buildForwardContext(&forwardCtx);
     forwardCtx.seqLen = 1;
@@ -25,9 +25,9 @@ int main(){
     while (1)
     {
         if (forwardCtx.seqLen < MAX_SEQ_LEN){
-            forwardShallowTransformer(&st, currentToken, &forwardCtx);
+            forwardTransformer(&model, currentToken, &forwardCtx);
             currentToken = greedySelection(&forwardCtx);
-            printf("%s\n", tokenToText(getMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen - 1, 0), currentToken));
+            // printf("%i | %s\n", forwardCtx.pos, tokenToText(getMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen - 1, 0), currentToken));
             setMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen, 0, currentToken);
             forwardCtx.prevToken = currentToken;
             forwardCtx.seqLen += 1;
@@ -45,6 +45,6 @@ int main(){
         displayGraphics(&renderer);
     }
     
-    freeShallowTransformer(&st);
+    freeTransformer(&model);
     return 0;
 }
