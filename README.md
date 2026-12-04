@@ -120,7 +120,7 @@ PSOneLLM/
 │   ├── NN/weights.h        generated weights
 │   └── primitives/tables.h RoPE tables, exp table, vocabulary
 ├── src/
-│   ├── NN/transformer.c    builds the model and runs one token through it
+│   ├── NN/Stories260k.c    builds the model and runs one token through it
 │   ├── NN/network.c        layer constructors and the layer chain
 │   ├── NN/layers/          embedding, RMSNorm, attention, feed-forward, linear, transformer block
 │   ├── primitives/         matrix maths, fixed-point exp, activations

@@ -4,7 +4,7 @@ Python reference of the PS1 transformer in PSOneLLM, for comparing outputs.
     python3 tools/shallow_transformer.py path/to/stories260K.json
     python3 tools/shallow_transformer.py path/to/stories260K.json --vocab path/to/tok512.json
 
-Same pipeline as src/NN/transformer.c:
+Same pipeline as src/NN/Stories260k.c:
     embedding -> transformer blocks (LAYERS) -> final RMSNorm -> decode (x @ embedding^T)
 and the same generation as main.c: start from START_TOKEN, pick the highest-scoring token.
 The PS1 uses a KV cache and this script recomputes the whole sequence every step; both give
@@ -120,7 +120,7 @@ def transformer_block(x, W, layer, eps, stages=None):  # like transformerForward
 
 
 def forward(tokens, W, layers=LAYERS, eps=NORM_EPS, stages=None):
-    """Logits (512,) for the last position, like forwardTransformer."""
+    """Logits (512,) for the last position, like forwardStories260k."""
     emb = W["tok_embeddings.weight"]  # (512, 64)
     x = emb[tokens]  # (T, 64)
     if stages is not None:

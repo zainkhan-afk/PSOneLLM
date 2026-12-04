@@ -1,18 +1,18 @@
 #include "graphics/renderer.h"
-#include "NN/transformer.h"
+#include "NN/Stories260k.h"
 #include "NN/network.h"
 #include "NN/config.h"
 #include "primitives/tables.h"
 
 Renderer renderer;
-Transformer model;
+Stories260k model;
 ForwardCtx forwardCtx;
 
 int layerSizes[4] = {5, 7, 4, 1};
 int main(){
     // srand(100);
     initGraphics(&renderer); InitGeom();
-    buildTransformer(&model);
+    buildStories260k(&model);
 
     buildForwardContext(&forwardCtx);
     forwardCtx.seqLen = 1;
@@ -25,7 +25,7 @@ int main(){
     while (1)
     {
         if (forwardCtx.seqLen < MAX_SEQ_LEN){
-            forwardTransformer(&model, currentToken, &forwardCtx);
+            forwardStories260k(&model, currentToken, &forwardCtx);
             currentToken = greedySelection(&forwardCtx);
             // printf("%i | %s\n", forwardCtx.pos, tokenToText(getMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen - 1, 0), currentToken));
             setMatrixValueAt(&forwardCtx.tokens, forwardCtx.seqLen, 0, currentToken);
@@ -45,6 +45,6 @@ int main(){
         displayGraphics(&renderer);
     }
     
-    freeTransformer(&model);
+    freeStories260k(&model);
     return 0;
 }

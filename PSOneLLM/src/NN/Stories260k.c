@@ -1,11 +1,11 @@
-// NN/transformer.c
+// NN/Stories260k.c
 
-#include "NN/transformer.h"
+#include "NN/Stories260k.h"
 #include "NN/config.h"
 #include "primitives/tables.h"
 #include "NN/weights.h"
 
-void buildTransformer(Transformer *st){
+void buildStories260k(Stories260k *st){
     st->nn.numLayers = 0;
     st->el = createEmbeddingLayer(VOCAB_SIZE, MAX_DIM, &tokEmbeddingWeights[0][0]);
 
@@ -99,7 +99,7 @@ void buildTransformer(Transformer *st){
     addLayer(&st->nn, &rmsL->base);
 }
 
-void forwardTransformer(Transformer *st, int tokID, ForwardCtx *ctx){
+void forwardStories260k(Stories260k *st, int tokID, ForwardCtx *ctx){
     assert(ctx->pos >= 0 && ctx->pos < MAX_SEQ_LEN);
     
     // ctx->layerOutputBuffer.rows = ctx->seqLen;
@@ -115,7 +115,7 @@ void forwardTransformer(Transformer *st, int tokID, ForwardCtx *ctx){
     embeddingDecode(&st->el->base, &ctx->layerOutputBuffer, &ctx->output, ctx);
 }
 
-void freeTransformer(Transformer *st){
+void freeStories260k(Stories260k *st){
 }
 
 
